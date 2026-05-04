@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameArchitect IDE Gamer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Orbitron:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+
+        :root {
+            --bg-main: #050506;
+            --bg-panel: #0d0e12;
+            --bg-editor: #090a0d;
+            --accent-primary: #00f2ff;
+            --accent-secondary: #7000ff;
+            --border: #1f222b;
+            --neon-shadow: 0 0 15px rgba(0, 242, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-main);
+            color: #e2e8f0;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .orbitron { font-family: 'Orbitron', sans-serif; }
+        .code-font { font-family: 'Fira Code', monospace; }
+
+        /* Paneles Estilo Gamer */
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 10px 30px -10px rgba(0,0,0,0.5);
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+            opacity: 0.5;
+        }
+
+        .header-gamer {
+            background: linear-gradient(180deg, #161922 0%, #0d0e12 100%);
+            border-bottom: 2px solid var(--accent-primary);
+            box-shadow: 0 4px 20px rgba(0, 242, 255, 0.15);
+        }
+
+        /* Editor de Código */
+        #code-editor {
+            background-color: var(--bg-editor);
+            color: #00f2ff;
+            caret-color: #ffffff;
+            line-height: 1.6;
+            resize: none;
+            border-left: 2px solid var(--accent-secondary);
+        }
+
+        /* Chat Estilo HUD */
+        .chat-ai {
+            background: rgba(112, 0, 255, 0.05);
+            border: 1px solid rgba(112, 0, 255, 0.3);
+            border-left: 4px solid var(--accent-secondary);
+            border-radius: 4px 12px 12px 12px;
+        }
+
+        .chat-user {
+            background: linear-gradient(135deg, #00b4d8 0%, #0077b6 100%);
+            border-radius: 12px 12px 4px 12px;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Botón Run RGB */
+        .btn-run-gamer {
+            background: linear-gradient(45deg, #00f2ff, #7000ff);
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+            color: white;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            box-shadow: 0 0 20px rgba(112, 0, 255, 0.4);
+        }
+
+        .btn-run-gamer:hover {
+            transform: scale(1.05) translateY(-2px);
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.6);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Terminal Estilo BIOS */
+        .terminal-gamer {
+            background-color: #050505;
+            border-top: 1px solid #1f222b;
+            font-family: 'Fira Code', monospace;
+            color: #00ff41; /* Matrix green */
+        }
+
+        .scanline {
+            width: 100%;
+            height: 2px;
+            background: rgba(0, 242, 255, 0.05);
+            position: absolute;
+            top: 0;
+            z-index: 10;
+            pointer-events: none;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        .stat-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body class="overflow-hidden p-2 gap-2">
+
+    <!-- HUD Superior -->
+    <header class="h-16 flex items-center justify-between px-6 panel header-gamer mb-1">
+        <div class="flex items-center gap-5">
+            <div class="relative">
+                <div class="w-10 h-10 bg-black border border-cyan-500 flex items-center justify-center rounded-sm rotate-45">
+                    <div class="rotate-[-45deg] orbitron font-bold text-cyan-400">G</div>
+                </div>
+                <div class="absolute -inset-1 bg-cyan-500/20 blur-md rounded-full"></div>
+            </div>
+            <div>
+                <h1 class="orbitron text-lg font-bold tracking-[0.2em] text-white">GAME<span class="text-cyan-400">ARCHITECT</span></h1>
+                <div class="flex items-center gap-2">
+                    <span class="text-[9px] text-cyan-500/70 font-bold uppercase tracking-widest">Dev_Mode_Active</span>
+                    <span class="w-1 h-1 bg-cyan-500 rounded-full animate-ping"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <div class="hidden lg:flex gap-4">
+                <div class="stat-card">
+                    <p class="text-[8px] text-gray-500 uppercase font-bold">Latency</p>
+                    <p class="text-xs orbitron text-green-400">14ms</p>
+                </div>
+                <div class="stat-card">
+                    <p class="text-[8px] text-gray-500 uppercase font-bold">Engine FPS</p>
+                    <p class="text-xs orbitron text-cyan-400">144.0</p>
+                </div>
+            </div>
+            <button onclick="runCode()" class="btn-run-gamer px-8 py-2.5 rounded-sm orbitron text-sm flex items-center gap-3">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Deploy Engine
+            </button>
+        </div>
+    </header>
+
+    <!-- Workspace Principal -->
+    <div class="flex-grow flex gap-2 overflow-hidden">
+        
+        <!-- Sidebar: AI Companion (HUD Estilo) -->
+        <aside class="w-80 flex flex-col panel border-l-4 border-l-purple-600">
+            <div class="p-4 border-b border-white/5 bg-white/5 flex items-center justify-between">
+                <span class="orbitron text-[10px] font-bold text-purple-400 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    CORE ASSISTANT
+                </span>
+                <span class="text-[8px] px-2 py-0.5 bg-purple-900/30 text-purple-300 rounded border border-purple-500/30">SYNCED</span>
+            </div>
+            
+            <div id="chat-history" class="flex-grow overflow-y-auto p-4 space-y-4 text-[13px]">
+                <div class="chat-ai p-4 text-gray-300 relative">
+                    <div class="absolute top-0 right-0 p-1 text-[8px] text-purple-500 font-bold opacity-30">V.2.5</div>
+                    Saludos, Arquitecto. El sistema de físicas está optimizado. ¿Qué módulo deseas forjar hoy?
+                </div>
+            </div>
+
+            <div class="p-4 bg-black/40">
+                <div class="relative group">
+                    <input type="text" id="ai-input" 
+                        class="w-full bg-black border border-purple-500/30 rounded-sm p-3 text-xs outline-none focus:border-purple-500 transition-all placeholder-gray-700 code-font"
+                        placeholder="Enviar comando al núcleo...">
+                    <button onclick="askAI()" class="absolute right-3 top-1/2 -translate-y-1/2 text-purple-500 hover:scale-110 transition-transform">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Editor de Código (Main Frame) -->
+        <main class="flex-grow flex flex-col panel border-t-4 border-t-cyan-600">
+            <div class="flex bg-black/60">
+                <div class="px-6 py-3 bg-gray-900 border-r border-white/5 border-t-2 border-cyan-400 text-[10px] orbitron font-bold text-cyan-400 flex items-center gap-2">
+                    <div class="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-pulse"></div>
+                    MAIN_GAME.JS
+                </div>
+                <div class="px-6 py-3 text-[10px] orbitron text-gray-600 hover:text-gray-400 transition-colors cursor-crosshair">
+                    CONFIG.JSON
+                </div>
+            </div>
+            
+            <div class="flex-grow relative overflow-hidden">
+                <div class="scanline"></div>
+                <textarea id="code-editor" spellcheck="false" class="absolute inset-0 w-full h-full p-6 code-font text-sm outline-none overflow-auto">
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; background: #000; overflow: hidden; font-family: 'Courier New', monospace; }
+        #ui-layer { position: absolute; top: 20px; left: 20px; color: #0f0; pointer-events: none; }
+        canvas { display: block; filter: contrast(1.2) brightness(1.1); }
+    </style>
+</head>
+<body>
+    <div id="ui-layer">SCORE: 000000</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        function draw() {
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // --- CÓDIGO DEL JUEGO AQUÍ ---
+            ctx.fillStyle = '#0ff';
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = '#0ff';
+            ctx.fillRect(canvas.width/2-25, canvas.height/2-25, 50, 50);
+            
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html></textarea>
+            </div>
+            
+            <!-- Terminal de Sistema -->
+            <div class="h-40 terminal-gamer flex flex-col">
+                <div class="px-4 py-1.5 bg-black border-b border-white/5 flex justify-between items-center">
+                    <span class="text-[9px] orbitron font-bold tracking-widest text-green-800">SYSTEM_LOG_OUTPUT</span>
+                    <div class="flex gap-4">
+                        <span class="text-[8px] text-green-900">CPU_TEMP: 42°C</span>
+                        <button onclick="clearConsole()" class="text-[8px] text-green-600 hover:text-green-400">FLUSH_BUFFERS</button>
+                    </div>
+                </div>
+                <div id="console-output" class="p-4 overflow-y-auto flex-grow text-[11px] leading-tight opacity-80">
+                    <div>> [INFO] Kernel initialized. Memory address 0x004F32 ready.</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Preview de Juego (Monitor) -->
+        <aside class="w-[500px] flex flex-col gap-2">
+            <div class="flex-grow panel border-r-4 border-r-cyan-600 bg-black relative">
+                <div class="p-3 border-b border-white/5 flex items-center justify-between bg-white/5">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></div>
+                        <span class="orbitron text-[9px] font-bold text-gray-400 uppercase">Live_Output_Monitor</span>
+                    </div>
+                </div>
+                <div class="absolute inset-0 top-10 p-2">
+                    <iframe id="preview-frame" class="w-full h-full border border-cyan-900/50 rounded-sm"></iframe>
+                </div>
+            </div>
+
+            <!-- Dashboard de Hardware -->
+            <div class="h-32 panel p-4 bg-black border-b-4 border-b-purple-600">
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="orbitron text-[9px] text-purple-400 font-bold tracking-tighter">HARDWARE_RESOURCES</h4>
+                    <div class="w-12 h-1 bg-purple-900 rounded-full overflow-hidden">
+                        <div class="bg-purple-400 h-full w-[65%]"></div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[8px] text-gray-500 font-bold"><span>GPU_LOAD</span><span>34%</span></div>
+                        <div class="h-0.5 bg-gray-800"><div class="bg-cyan-500 h-full w-[34%]"></div></div>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[8px] text-gray-500 font-bold"><span>VRAM_USED</span><span>1.2GB</span></div>
+                        <div class="h-0.5 bg-gray-800"><div class="bg-purple-500 h-full w-[45%]"></div></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        const apiKey = "";
+        const editor = document.getElementById('code-editor');
+        const preview = document.getElementById('preview-frame');
+        const chatHistory = document.getElementById('chat-history');
+        const consoleOutput = document.getElementById('console-output');
+
+        function addConsoleLog(msg, type = 'info') {
+            const div = document.createElement('div');
+            div.className = type === 'error' ? 'text-red-500' : '';
+            div.textContent = `> ${new Date().toLocaleTimeString()} :: ${msg}`;
+            consoleOutput.appendChild(div);
+            consoleOutput.scrollTop = consoleOutput.scrollHeight;
+        }
+
+        function clearConsole() {
+            consoleOutput.innerHTML = '<div>> Buffers cleared. Waiting for input...</div>';
+        }
+
+        function runCode() {
+            addConsoleLog("Inyectando binarios en el monitor...");
+            const code = editor.value;
+            const blob = new Blob([code], { type: 'text/html' });
+            preview.src = URL.createObjectURL(blob);
+            addConsoleLog("Renderizado exitoso. Motor estable.", "success");
+        }
+
+        async function askAI() {
+            const input = document.getElementById('ai-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const userDiv = document.createElement('div');
+            userDiv.className = "chat-user p-3 ml-8 self-end shadow-lg";
+            userDiv.textContent = query;
+            chatHistory.appendChild(userDiv);
+            input.value = '';
+
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = "chat-ai p-3 mr-8 text-purple-400 orbitron text-[10px] animate-pulse";
+            loadingDiv.textContent = "DECRYPTING_REQUEST...";
+            chatHistory.appendChild(loadingDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            const systemPrompt = `Eres un asistente de IA especializado en programación de videojuegos (Gamer Tone). 
+            Habla como un sistema operativo avanzado de ciencia ficción o un compañero de equipo en un juego competitivo. 
+            Usa términos como "módulo", "forjar", "binarios", "arquitecto". 
+            Contexto: ${editor.value}`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: query }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                const data = await response.json();
+                const aiText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                loadingDiv.className = "chat-ai p-4 mr-8 text-gray-300 relative";
+                loadingDiv.innerHTML = `<div>${aiText.replace(/\n/g, '<br>')}</div>`;
+                
+                if (aiText.includes('```')) {
+                    const btn = document.createElement('button');
+                    btn.className = "mt-4 w-full btn-run-gamer py-2 rounded-sm orbitron text-[9px] text-white";
+                    btn.textContent = "PATCH_EDITOR_CODE";
+                    btn.onclick = () => {
+                        const codeMatch = aiText.match(/
